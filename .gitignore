@@ -149,3 +149,9 @@ vite.config.ts.timestamp-*
 *.db
 *.sqlite
 *.sqlite3
+
+# Bugfix kit
+.worktrees/
+runs/*/
+.claude/.commit-approved
+.claude/settings.local.json

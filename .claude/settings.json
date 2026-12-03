@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__atlassian-sandbox__getAccessibleAtlassianResources",
+      "mcp__atlassian-sandbox__getJiraIssue",
+      "mcp__atlassian-sandbox__searchJiraIssuesUsingJql",
+      "mcp__atlassian-sandbox__listJiraIssueComments"
+    ],
+    "deny": [
+      "mcp__atlassian__*",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/test-after-edit.mjs\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
