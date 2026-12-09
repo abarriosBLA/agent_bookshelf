@@ -1,192 +1,55 @@
+# Bugfix kit
+
+A Claude Code kit that takes a bug from a Jira ticket to a validated local commit, with a human approving the plan and the result. It is built and demonstrated on the `agent_bookshelf` sandbox; only `.claude/bugfix.profile.md` is project-specific, so the same kit can be pointed at another repository.
+
 ```
-╔═════════════════════════════════════════════╗
-║│▓│▒│░│█│▓│░│▒│█│▓│▒│░│█│▓│░│▒│█│▓│▒│░│█│▓│░│║
-╠═════════════════════════════════════════════╣
-║                                             ║
-║     ▄▀█ █▀▀ █▀▀ █▄░█ ▀█▀                    ║
-║     █▀█ █▄█ █▄▄ █░▀█ ░█░                    ║
-║                                             ║
-║     █▄▄ █▀█ █▀█ █▄▀ █▀ █░█ █▀▀ █░░ █▀▀      ║
-║     █▄█ █▄█ █▄█ █░█ ▄█ █▀█ █▄▄ █▄▄ █▀░      ║
-║                                             ║
-║  a goodreads-lite playground for AI agents  ║
-║                                             ║
-╠═════════════════════════════════════════════╣
-║│█│▓│░│▒│█│▓│▒│░│█│▓│░│▒│█│▓│▒│░│█│▓│░│▒│█│▓│║
-╚═════════════════════════════════════════════╝
+/bugfix-start BKS-1  ->  ticket (MCP) -> worktree -> analysis.md      [you approve]
+/bugfix-implement BKS-1  ->  fix + regression test -> critic review   [you validate locally]
+/bugfix-commit BKS-1  ->  local commit (never push, never PR)
 ```
 
-# Agent Bookshelf
+## Demo video
 
-A Goodreads-lite application designed as a teaching playground for AI agents courses. Students install it locally and use AI agents (Claude Code, etc.) to complete homework assignments.
+Video: [Demo on Google Drive](https://drive.google.com/file/d/1G1s0R-hQfaFh9rk5XwrqznuR8YNVdDDL/view?usp=sharing)
 
-## Prerequisites
+The sandbox app itself (`agent_bookshelf`) is documented in [`docs/agent-bookshelf-README.md`](docs/agent-bookshelf-README.md).
 
-**Node.js 24 LTS** is required.
+## What is inside
 
-| OS | Install |
+| Block | Where |
 |---|---|
-| **macOS** | Download `.pkg` from [nodejs.org](https://nodejs.org) — Universal binary (Intel + Apple Silicon) |
-| **Windows** | Download `.msi` from [nodejs.org](https://nodejs.org) — tick "Tools for Native Modules" during install |
-| **Linux** | `curl -fsSL https://deb.nodesource.com/setup_24.x \| sudo -E bash - && sudo apt-get install -y nodejs` |
+| Brief (5 principles) | `prompts/brief.md` |
+| Workspace context | `CLAUDE.md`, `.claude/bugfix.profile.md` |
+| Skills | `.claude/skills/bugfix-start`, `bugfix-implement`, `bugfix-commit` |
+| Hooks | `.claude/settings.json`, `.claude/hooks/` |
+| Subagents | `.claude/agents/bug-analyst`, `bug-fixer`, `bug-critic` |
+| Memory | `decisions.md` |
+| MCP | Jira (`atlassian-sandbox`), read-only |
 
-Verify:
+## Safety
 
-```bash
-node -v   # should print v24.x.x
-npm -v    # should print 11.x.x
-```
+- `guard.mjs` blocks reads and edits of `.env` and credential files, `git push` to `main`, force pushes and pushes without an explicit remote and branch, `gh pr create`, `git reset --hard`, `git clean -f` and `rm -rf`.
+- `git commit` is blocked until you type `/bugfix-commit`; that skill cannot be invoked by the model.
+- `bug-fixer` can only edit inside `.worktrees/<KEY>/` (enforced by `scope.mjs`).
+- The Jira server named `atlassian` is denied; only the read tools of `atlassian-sandbox` are allowed.
+- The hooks are guardrails against mistakes, not a security boundary against a determined agent. Review every diff.
 
-## Quick Start
+## Install (15 minutes)
 
-### Using npx
+Requirements: Node 20+, git, Claude Code.
 
-```bash
-corepack enable
-npm install
-npm run build
-npx agent-bookshelf
-```
+1. Clone this repository and run `npm install --ignore-scripts && npm run build`.
+2. Create a free Jira Cloud site and a project with key `BKS`, then create the tickets in `sandbox/tickets.md` as Bugs.
+3. Register the Jira MCP server for this project and authenticate it with the account that owns that site:
+   ```
+   claude mcp add --transport http --scope project atlassian-sandbox https://mcp.atlassian.com/v1/mcp
+   ```
+   Then run `/mcp` in Claude Code and sign in.
+4. Check that `npx vitest run` passes (14 tests).
+5. Open Claude Code in this folder and run `/bugfix-start BKS-1`.
 
-That's it! The app will start at http://localhost:3000 with pre-seeded data.
+To use the kit on another repository, copy `.claude/` and `CLAUDE.md` into it and rewrite `.claude/bugfix.profile.md` for that project (paths, commands, branch and commit format). Keep a profile that contains real project details out of anything you share.
 
-## What is this?
+## Evidence
 
-Agent Bookshelf is a deliberately structured teaching codebase where:
-
-- **Students** get an easy-to-install app that works immediately
-- **AI agents** get a familiar, well-structured codebase to work with
-- **Homework gaps** are built in for agents to fill
-
-### Features
-
-- Browse 50 pre-seeded books (tech and sci-fi)
-- View book details with reviews and ratings
-- Manage user shelves (want-to-read, currently-reading, read)
-- Add reviews and ratings
-- REST API for agent interaction
-- HTMX-powered dynamic UI
-
-### Pre-seeded Data
-
-The app comes with:
-- 50 books across tech and sci-fi genres
-- 3 users: Alice Chen, Bob Martinez, Carol Okafor
-- Sample shelves and reviews
-- SQLite database (zero configuration)
-
-## For Students
-
-### Installation
-
-**Prerequisites:** Node.js 20 or higher
-
-**macOS / Linux:**
-```bash
-npx agent-bookshelf
-```
-
-**Windows:**
-```bash
-npx agent-bookshelf
-```
-
-The app will start automatically at http://localhost:3000
-
-### Using the App
-
-1. Browse books at http://localhost:3000
-2. Click a book to see details and reviews
-3. Visit /shelves to see user bookshelves
-4. Add reviews and manage shelves through the UI
-
-### For AI Agents
-
-The app provides a REST API at `/api/*`:
-
-```bash
-# Get all books
-curl http://localhost:3000/api/books
-
-# Get a specific book
-curl http://localhost:3000/api/books/1
-
-# Add a review
-curl -X POST http://localhost:3000/api/reviews \
-  -H "Content-Type: application/json" \
-  -d '{"userId": 1, "bookId": 5, "rating": 5, "reviewText": "Excellent!"}'
-
-# Get user shelves
-curl http://localhost:3000/api/shelves/user/1
-```
-
-See the API routes in `src/routes/api.ts` for full documentation.
-
-## For Instructors
-
-### Homework Gaps
-
-The codebase includes deliberate gaps for homework assignments:
-
-1. **Search functionality** - UI exists but backend is a TODO
-   - Location: `src/routes/books.ts` line 14
-   - Students can implement the search backend
-
-2. **Missing tests** - Models have no test coverage
-   - Location: `tests/` directory
-   - QA homework: write test suites for models
-
-3. **Input validation** - API endpoints lack validation
-   - Location: `src/routes/api.ts`
-   - Students can add validation middleware
-
-4. **UI improvements** - Functional but minimal design
-   - Location: `src/public/css/style.css`
-   - PM homework: redesign specific components
-
-### Architecture
-
-- **Backend:** Express + TypeScript
-- **Database:** SQLite via sql.js (WebAssembly, zero native dependencies)
-- **Frontend:** EJS templates + HTMX
-- **Testing:** Vitest (setup included, tests are homework)
-
-### Project Structure
-
-```
-agent_bookshelf/
-├── src/
-│   ├── server.ts          # Express app + server
-│   ├── db/
-│   │   ├── schema.sql     # Database schema
-│   │   ├── seed.sql       # Pre-seeded data
-│   │   └── index.ts       # DB connection
-│   ├── models/            # Data models (no tests - homework gap)
-│   ├── routes/
-│   │   ├── books.ts       # HTML routes
-│   │   ├── shelves.ts
-│   │   ├── reviews.ts
-│   │   └── api.ts         # JSON API
-│   ├── views/             # EJS templates
-│   └── public/            # Static assets
-├── tests/                 # Vitest setup (tests are homework)
-├── bin/                   # CLI entry point
-└── docs/adr/              # Architecture decisions
-```
-
-### Running Tests
-
-```bash
-npm test          # Run tests in watch mode
-npm run test:run  # Run tests once
-```
-
-Note: The test setup is included, but actual tests are intentionally missing (homework gap).
-
-## License
-
-GPL-3.0
-
-## Contributing
-
-This is a teaching project. Contributions should maintain the deliberate gaps that make homework assignments possible.
+Every run logs time per stage, test counts, `/context` before and after, and what went wrong in `decisions.md`.

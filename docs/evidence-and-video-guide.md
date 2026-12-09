@@ -4,7 +4,7 @@ Step-by-step plan for the capstone evidence and the 5-minute video. Written to r
 
 ## Where things stand
 
-- Kit built in this folder: brief, `CLAUDE.md`, profile, 3 skills, 3 subagents, 4 hooks, `decisions.md`, `KIT-README.md`.
+- Kit built in this folder: brief, `CLAUDE.md`, profile, 3 skills, 3 subagents, 4 hooks, `decisions.md`, `README.md`.
 - Hooks unit-tested; skills and subagents **not yet run end to end**.
 - Sandbox is `agent_bookshelf` (remote renamed to `upstream`; never push to it).
 - Jira MCP server `atlassian-sandbox` registered in `.mcp.json`; personal site `yurimourafs.atlassian.net`, project `BKS`.
@@ -66,8 +66,8 @@ Before recording:
 
 ## E. Delivery checklist
 
-- [ ] Repo with `.claude/`, `CLAUDE.md`, `prompts/brief.md`, `decisions.md`.
-- [ ] README (consider renaming `KIT-README.md` to `README.md` and moving the course README to `docs/`).
+- [x] Repo with `.claude/`, `CLAUDE.md`, `prompts/brief.md`, `decisions.md`.
+- [x] README (kit README is now `README.md`; course README moved to `docs/agent-bookshelf-README.md`).
 - [ ] Video link.
 - [ ] A teammate, or a fresh clone in a clean folder, installs and runs the kit from the README in 15 minutes.
 
