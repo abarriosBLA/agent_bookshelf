@@ -8,9 +8,11 @@ A Claude Code kit that takes a bug from a Jira ticket to a validated local commi
 /bugfix-commit BKS-1  ->  local commit (never push, never PR)
 ```
 
-## Demo video
+## Links
 
-Video: [Demo on Google Drive](https://drive.google.com/file/d/1G1s0R-hQfaFh9rk5XwrqznuR8YNVdDDL/view?usp=sharing)
+Repository: https://github.com/yurimourafs/capstone_agent_bookshelf (branch `capstone`)
+
+Demo video: [Demo on Google Drive](https://drive.google.com/file/d/1G1s0R-hQfaFh9rk5XwrqznuR8YNVdDDL/view?usp=sharing)
 
 The sandbox app itself (`agent_bookshelf`) is documented in [`docs/agent-bookshelf-README.md`](docs/agent-bookshelf-README.md).
 
