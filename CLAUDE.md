@@ -6,7 +6,7 @@ This folder is a Claude Code kit that automates a bug-fix workflow: Jira ticket 
 
 Three user-invoked skills, two human gates. Never skip a gate.
 
-1. `/bugfix-start <TICKET-KEY>` — read the ticket (MCP, read-only), create the worktree, run `bug-analyst`, write `runs/<KEY>/analysis.md`, then **stop**.
+1. `/bugfix-start <TICKET-KEY>` — read the ticket (MCP, read-only), create the worktree, run `bug-analyst`, write `.worktrees/<KEY>/runs/<KEY>/analysis.md`, then **stop**.
 2. **Gate 1** — the user approves, edits or rejects the proposal. Without explicit approval, nothing is implemented.
 3. `/bugfix-implement <TICKET-KEY>` — run `bug-fixer` in the worktree, run the tests, run `bug-critic` on the diff, then **stop** and hand over for local validation.
 4. **Gate 2** — the user validates locally and asks for the commit.
@@ -34,7 +34,7 @@ Every run appends one entry to `decisions.md` (ticket, root cause, what the user
 | `.claude/hooks/` | `guard.mjs` (secrets and git safety), `scope.mjs` (edit scope), `test-after-edit.mjs`, `approve.mjs` |
 | `.claude/bugfix.profile.md` | Project-specific settings |
 | `prompts/brief.md` | The task brief, written with the five prompting principles |
-| `runs/<KEY>/` | Per-run artifacts such as `analysis.md` (git-ignored) |
+| `.worktrees/<KEY>/runs/<KEY>/` | Per-run artifacts such as `analysis.md`, inside the worktree (git-ignored) |
 | `decisions.md` | Memory file: one entry per run |
 
 ## Sandbox project

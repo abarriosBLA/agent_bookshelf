@@ -9,7 +9,7 @@ The only file that changes when the kit is pointed at another project. Skills an
 | Base branch | `main` |
 | Worktree path | `.worktrees/<KEY>` |
 | Branch name | `bugfix/<KEY>-<kebab-slug>` |
-| Worktree setup | `npm install --ignore-scripts` run inside the worktree |
+| Worktree setup | Junction the main checkout's `node_modules` into the worktree: `cmd //c mklink //J .worktrees\<KEY>\node_modules node_modules` (run from the repo root). Fall back to `npm install --ignore-scripts` inside the worktree if the junction fails. |
 | Test command | `npx vitest run` (run inside the worktree) |
 | Build command | `npm run build` |
 | Commit message | `fix(<area>): <summary> [<KEY>]`, body explains the cause |

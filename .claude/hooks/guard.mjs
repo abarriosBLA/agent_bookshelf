@@ -36,7 +36,12 @@ if (tool === "Bash") {
   if (/\bgit\b[^|;&]*\bclean\s+-\w*f/.test(cmd)) deny("git clean -f is destructive.");
   if (/\brm\s+(-\w+\s+)*-\w*(r\w*f|f\w*r)\w*\b/.test(cmd)) deny("rm -rf is destructive; ask the user first.");
 
-  if (/\bgit\b[^|;&]*\bcommit\b/.test(cmd)) {
+  // The approval gate covers bug commits only: those made from, or aimed at, .worktrees/<KEY>.
+  // Commits on the main checkout (kit maintenance) are the user's normal git workflow.
+  const inWorktree = /[\\/]\.worktrees[\\/][^\\/]+/.test(String(input.cwd ?? ""));
+  const targetsWorktree = /(^|[\s"'=\/\\])\.worktrees[\\/][^\\/\s"']+/.test(cmd);
+
+  if (/\bgit\b[^|;&]*\bcommit\b/.test(cmd) && (inWorktree || targetsWorktree)) {
     const fresh = existsSync(marker) && Date.now() - statSync(marker).mtimeMs < APPROVAL_TTL_MS;
     if (!fresh) deny("commits require the user to run /bugfix-commit first.");
   }

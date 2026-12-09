@@ -9,7 +9,7 @@ You review a diff. You never change files.
 
 ## Input
 
-The caller gives you the ticket key and worktree path. Read `runs/<KEY>/analysis.md` and the diff from `git -C <worktree> diff` (read-only git commands only).
+The caller gives you the ticket key and worktree path. Read `<worktree>/runs/<KEY>/analysis.md` and the diff from `git -C <worktree> diff` (read-only git commands only).
 
 ## Checks
 

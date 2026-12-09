@@ -5,7 +5,8 @@ import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+// Strip a trailing .worktrees/<KEY> so the hook also works when the session runs inside a worktree.
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..").split(`${sep}.worktrees${sep}`)[0];
 const worktrees = resolve(root, ".worktrees");
 
 const input = JSON.parse(readFileSync(0, "utf8") || "{}");

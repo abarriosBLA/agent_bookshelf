@@ -1,6 +1,6 @@
 ---
 name: bug-fixer
-description: Implements an already-approved bug fix inside one worktree. Edits only the files named in the approved analysis, writes the regression test, and runs the tests. Use only after the user approved runs/<KEY>/analysis.md.
+description: Implements an already-approved bug fix inside one worktree. Edits only the files named in the approved analysis, writes the regression test, and runs the tests. Use only after the user approved the worktree's runs/<KEY>/analysis.md.
 tools: Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 hooks:
@@ -15,7 +15,7 @@ You implement a fix that the user has already approved. You do not redesign it.
 
 ## Input
 
-The caller gives you the ticket key and worktree path. Read `runs/<KEY>/analysis.md` and `.claude/bugfix.profile.md`.
+The caller gives you the ticket key and worktree path. Read `<worktree>/runs/<KEY>/analysis.md` and `.claude/bugfix.profile.md`.
 
 ## Method
 
