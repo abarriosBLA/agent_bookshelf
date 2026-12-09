@@ -1,6 +1,6 @@
 ---
 name: bugfix-implement
-description: Implement the approved fix for a bugfix run. Runs bug-fixer in the worktree, runs the tests, has bug-critic review the diff, and stops for local validation. Use only after the user approved the worktree's runs/<KEY>/analysis.md.
+description: Implement the approved fix for a bugfix run. Runs bug-fixer in the worktree, runs the tests, has bug-critic review the diff, and stops for local validation. Running it counts as the user's approval of the worktree's runs/<KEY>/analysis.md.
 argument-hint: <TICKET-KEY>
 disable-model-invocation: true
 ---
@@ -11,7 +11,7 @@ This skill runs from the main checkout or from inside `.worktrees/<KEY>`. If the
 
 ## Steps
 
-1. **Check approval.** Read `<worktree>/runs/<KEY>/analysis.md`. If the user did not approve it in this conversation, or it still says `Status: awaiting approval` and no approval was given, stop and ask. If the user changed the plan, update the file and set `Status: approved (with changes)`; otherwise `Status: approved`.
+1. **Record approval.** Typing this command is the approval of the proposal (Gate 1), so do not ask for it again. Read `<worktree>/runs/<KEY>/analysis.md`; if it does not exist, stop and tell the user to run `/bugfix-start <KEY>` first. If it says `Status: rejected`, stop. If the user changed the plan in this conversation, update the file and set `Status: approved (with changes)`; otherwise set `Status: approved`.
 2. **Implement** by delegating to the `bug-fixer` subagent with the key and worktree path.
 3. **Verify** by running the profile's test command inside the worktree yourself; do not rely only on the subagent's report. Report the counts.
 4. **Review** by delegating to `bug-critic`. If it requests changes, show the findings and ask whether to apply them; apply at most one more `bug-fixer` round, then stop.
